@@ -22,7 +22,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from collector import SCHEMA_VERSION, __version__
-from collector.common import SHA_RE, fs_path, parse_utc, utc_now
+from collector.common import SHA_RE, fs_path, git, git_env, parse_utc, utc_now
 from collector.store import RecordStore
 
 SCHEMA_DIR = Path(__file__).parent / "schemas"
@@ -64,6 +64,7 @@ def _existing_commits(repo: Path, shas: set[str]) -> set[str]:
         capture_output=True,
         text=True,
         input="".join(f"{s}^{{commit}}\n" for s in sorted(shas)),
+        env=git_env(),
     )
     found = set()
     for line in proc.stdout.splitlines():
@@ -73,8 +74,19 @@ def _existing_commits(repo: Path, shas: set[str]) -> set[str]:
     return found
 
 
+def _reachable_commits(repo: Path) -> set[str]:
+    """Commits reachable from any branch, remote-tracking branch or tag (what the git collector walks)."""
+    return set(git(repo, "rev-list", "--branches", "--remotes", "--tags", check=False).split())
+
+
+# Record types whose source is a file in the repository working tree. When that file disappears the
+# record is stale (DEF-0007). Test results and evidence logs are excluded: their verbatim copy in
+# raw/ is the authoritative source, and local report files are routinely cleaned up.
+FILE_BACKED_TYPES = {"requirement", "task", "adr", "defect", "bug_investigation", "bug_resolution", "documentation"}
+
+
 def _git_object_exists(repo: Path, spec: str) -> bool:
-    return subprocess.run(["git", "cat-file", "-e", spec], cwd=repo, capture_output=True).returncode == 0
+    return subprocess.run(["git", "cat-file", "-e", spec], cwd=repo, capture_output=True, env=git_env()).returncode == 0
 
 
 def validate(data_dir: Path, repo: Path) -> dict[str, Any]:
@@ -177,6 +189,27 @@ def validate(data_dir: Path, repo: Path) -> dict[str, Any]:
         }:
             if isinstance(value, str) and SHA_RE.match(value) and value not in existing:
                 issues.append(Issue("error", "unknown_commit", rid, f"{value} not found in repository"))
+
+    # stale records: the source is gone. Reported only; deleting a record needs an owner decision.
+    reachable = _reachable_commits(repo)
+    for rid, record in sorted(store.records.items()):
+        rtype, payload = record.get("record_type"), record.get("payload") or {}
+        uri = (record.get("source") or {}).get("uri")
+        if rtype in FILE_BACKED_TYPES and uri and not fs_path(repo / uri).exists():
+            issues.append(
+                Issue("warning", "stale_record", rid, f"source file {uri} no longer exists in the repository")
+            )
+        elif rtype in ("commit", "code_change") and reachable:
+            sha = payload.get("sha") if rtype == "commit" else payload.get("commit_sha")
+            if isinstance(sha, str) and sha not in reachable:
+                issues.append(
+                    Issue(
+                        "warning",
+                        "stale_record",
+                        rid,
+                        f"commit {sha[:12]} is no longer reachable from any branch, remote-tracking branch or tag",
+                    )
+                )
 
     # files in the dataset folder
     for path in sorted(p for p in fs_path(data_dir).rglob("*") if p.is_file()):

@@ -21,6 +21,7 @@ from collector.common import (
     CollectorResult,
     RecordDraft,
     Repository,
+    ai_coauthored_authorship,
     fs_path,
     git,
     link,
@@ -229,11 +230,7 @@ def _collect_commit(
     references = extract_references(trailers)
     coauthors = trailers.get("Co-Authored-By", [])
     if any(AI_COAUTHOR.search(c) for c in coauthors):
-        authorship = {
-            "mode": "human_with_ai",
-            "actors": [meta["author_name"], "claude-code"],
-            "basis": "Co-Authored-By trailer names the AI agent; commit author is the human owner",
-        }
+        authorship = ai_coauthored_authorship(repository, meta["author_name"], "on this commit")
     else:
         authorship = {
             "mode": "unknown",

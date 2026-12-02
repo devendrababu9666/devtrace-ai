@@ -9,6 +9,8 @@ from pathlib import Path
 from collector.common import CollectorError, repo_root
 from collector.pipeline import ALL_COLLECTORS, default_data_dir, run_collection
 
+MAX_LISTED_ISSUES = 20
+
 
 def build_parser(description: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=description)
@@ -59,6 +61,11 @@ def main(collectors: tuple[str, ...], description: str, argv: list[str] | None =
             f"validation: {v['status']} ({len(v['errors'])} errors, {len(v['warnings'])} warnings); "
             f"redaction {v['redaction_status']}"
         )
+        issues = [("ERROR", i) for i in v["errors"]] + [("WARNING", i) for i in v["warnings"]]
+        for label, issue in issues[:MAX_LISTED_ISSUES]:
+            print(f"  {label} {issue['check']}: {issue['record_id'] or ''} {issue['message']}".rstrip())
+        if len(issues) > MAX_LISTED_ISSUES:
+            print(f"  ... {len(issues) - MAX_LISTED_ISSUES} more in validation/validation_report.md")
     return outcome.exit_code
 
 

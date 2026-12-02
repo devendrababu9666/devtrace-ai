@@ -8,6 +8,7 @@ git (first commit that added the file); files not yet committed are flagged, not
 from __future__ import annotations
 
 import datetime as _dt
+import os
 import re
 import shutil
 from pathlib import Path
@@ -17,9 +18,11 @@ import yaml
 
 from collector.common import (
     TOOL,
+    CollectorError,
     CollectorResult,
     RecordDraft,
     Repository,
+    ai_coauthored_authorship,
     fs_path,
     git,
     link,
@@ -139,18 +142,41 @@ class _FileContext:
             "worktree_state": self.state,
         }
 
-    def authorship(self) -> dict[str, Any]:
+    def authorship(self, repository: Repository) -> dict[str, Any]:
         if self.state == "uncommitted" or not self.source_commit:
             return {"mode": "unknown", "actors": [], "basis": "file not committed"}
         message = git(self.repo, "show", "-s", "--format=%an%x00%B", self.source_commit)
         author, body = message.split("\0", 1)
         if any(AI_COAUTHOR.search(c) for c in parse_trailers(body).get("Co-Authored-By", [])):
-            return {
-                "mode": "human_with_ai",
-                "actors": [author, "claude-code"],
-                "basis": f"Co-Authored-By trailer on latest commit {self.source_commit[:12]}",
-            }
+            return ai_coauthored_authorship(repository, author, f"latest commit {self.source_commit[:12]}")
         return {"mode": "unknown", "actors": [author], "basis": "no AI co-author trailer on latest commit"}
+
+
+# Untracked files may be cited as evidence only from these folders (local run artifacts).
+EVIDENCE_DIRS = ("reports/",)
+
+
+def evidence_path_problem(repo: Path, ref: str) -> str | None:
+    """Why ``ref`` (a path from front matter) may not be read, or None if it may (DEF-0006).
+
+    Allowed: a relative path that stays inside the repository (symlinks included) and is either
+    tracked by git or inside an EVIDENCE_DIRS folder. Everything else, e.g. ``../x`` or a git-ignored
+    ``.env``, is refused before any file is opened.
+    """
+    norm = ref.replace("\\", "/")
+    if not norm or norm.startswith("/") or re.match(r"^[A-Za-z]:", norm):
+        return "absolute or empty path"
+    if ".." in norm.split("/"):
+        return "path leaves the repository"
+    root = os.path.normcase(os.path.realpath(fs_path(repo)))
+    target = os.path.normcase(os.path.realpath(fs_path(repo / norm)))
+    if os.path.commonpath([root, target]) != root:
+        return "path resolves outside the repository"
+    if norm.startswith(EVIDENCE_DIRS):
+        return None
+    if git(repo, "ls-files", "--error-unmatch", "--", norm, check=False).strip():
+        return None
+    return f"not tracked by git and not under {', '.join(EVIDENCE_DIRS)}"
 
 
 def collect_inputs(repo: Path, data_dir: Path, repository: Repository) -> CollectorResult:
@@ -164,7 +190,7 @@ def collect_inputs(repo: Path, data_dir: Path, repository: Repository) -> Collec
             rel = path.relative_to(repo).as_posix()
             try:
                 result.records.extend(_input_records(repo, rel, rtype, data_dir, repository, result.notes))
-            except (FrontMatterError, ValueError, KeyError, OSError) as exc:
+            except (FrontMatterError, ValueError, KeyError, OSError, CollectorError) as exc:
                 result.errors.append(f"{rel}: {exc}")
     return result
 
@@ -186,7 +212,7 @@ def _input_records(
         repository=repository.as_dict(),
         source={"system": "engineering-inputs", "native_id": native, "uri": rel, "tool": TOOL},
         provenance=ctx.provenance("YAML front matter + Markdown sections"),
-        authorship=ctx.authorship(),
+        authorship=ctx.authorship(repository),
     )
 
     if rtype == "requirement":
@@ -247,7 +273,7 @@ def _input_records(
     defect_id = record_id("defect", native)
     evidence_links = []
     for ev in evidence:
-        if fs_path(repo / ev["ref"]).is_file():
+        if evidence_path_problem(repo, ev["ref"]) is None and fs_path(repo / ev["ref"]).is_file():
             evidence_links.append(
                 link(record_id("debug_log", ev["ref"]), "evidence", f"front matter evidence ({ev['kind']})")
             )
@@ -287,6 +313,9 @@ def _input_records(
     verification_run = _str_or_none(meta.get("verification_run"))
     regression = _str_list(meta.get("regression_tests"))
     res_links = [link(defect_id, "resolves", "same defect file")]
+    run_problem = evidence_path_problem(repo, verification_run) if verification_run else None
+    if run_problem:
+        raise ValueError(f"verification_run {verification_run!r} refused: {run_problem}")
     run_path = repo / verification_run if verification_run else None
     if run_path and fs_path(run_path).is_file():
         run_key = run_native_key(fs_path(run_path).read_bytes())
@@ -337,6 +366,10 @@ def collect_evidence_logs(
         for ev in draft.payload["evidence"]:
             cited.setdefault(ev["ref"], []).append(draft.payload["id"])
     for ref, defect_ids in sorted(cited.items()):
+        problem = evidence_path_problem(repo, ref)
+        if problem:
+            result.errors.append(f"evidence {ref!r} cited by {', '.join(defect_ids)} refused: {problem}")
+            continue
         path = repo / ref
         if not fs_path(path).is_file():
             result.notes.append(f"evidence {ref} cited by {', '.join(defect_ids)} not found locally")
@@ -363,7 +396,7 @@ def collect_evidence_logs(
                     ],
                 )
             )
-        except OSError as exc:
+        except (OSError, CollectorError) as exc:
             result.errors.append(f"{ref}: {exc}")
     return result
 
@@ -406,10 +439,10 @@ def collect_documentation(repo: Path, data_dir: Path, repository: Repository) ->
                         "bytes": len(ctx.data),
                     },
                     provenance=ctx.provenance("verbatim file snapshot at latest commit"),
-                    authorship=ctx.authorship(),
+                    authorship=ctx.authorship(repository),
                     classification="template" if kind == "template" else "real_development",
                 )
             )
-        except OSError as exc:
+        except (OSError, CollectorError) as exc:
             result.errors.append(f"{rel}: {exc}")
     return result

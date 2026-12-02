@@ -32,6 +32,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     for err in report["errors"][:20]:
         print(f"  {err['check']}: {err['record_id']} {err['message']}", file=sys.stderr)
+    for warn in report["warnings"][:20]:
+        print(f"  WARNING {warn['check']}: {warn['record_id']} {warn['message']}")
     print(f"reports: {data_dir / 'validation'}")
     return 1 if report["status"] != "PASS" else 0
 

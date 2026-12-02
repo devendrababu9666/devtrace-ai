@@ -86,6 +86,15 @@ def canonical_json(data: Any) -> str:
 # --- git ------------------------------------------------------------------------------------
 
 
+def git_env() -> dict[str, str]:
+    """Environment for every git call the collector makes.
+
+    GIT_OPTIONAL_LOCKS=0 stops ``git status`` from refreshing and rewriting ``.git/index``
+    (DEF-0008), so collection does not write to the repository it reads.
+    """
+    return {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
+
+
 def git(repo: Path, *args: str, check: bool = True) -> str:
     """Run a read-only git command in ``repo`` and return stdout (UTF-8, undecodable bytes replaced)."""
     result = subprocess.run(
@@ -93,6 +102,7 @@ def git(repo: Path, *args: str, check: bool = True) -> str:
         cwd=repo,
         capture_output=True,
         check=False,
+        env=git_env(),
     )
     if check and result.returncode != 0:
         raise CollectorError(
@@ -102,7 +112,7 @@ def git(repo: Path, *args: str, check: bool = True) -> str:
 
 
 def git_bytes(repo: Path, *args: str) -> bytes:
-    result = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=repo, capture_output=True)
+    result = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=repo, capture_output=True, env=git_env())
     if result.returncode != 0:
         raise CollectorError(f"git {' '.join(args)} failed: {result.stderr.decode('utf-8', 'replace').strip()}")
     return result.stdout
@@ -140,11 +150,17 @@ def worktree_changes_sha256(repo: Path) -> str:
 _CREDENTIALS_IN_URL = re.compile(r"(https?://)[^/@]+@")
 
 
+AI_COAUTHORED_MODES = ("ai_agent", "human_with_ai")
+
+
 @dataclass(frozen=True)
 class Repository:
     name: str
     remote: str | None
     visibility: str | None
+    # Owner's declaration (docs/OWNERSHIP_MANIFEST.json authorship_policy.ai_coauthored_work) of how
+    # work carrying an AI Co-Authored-By trailer was produced. None = not declared. Not part of records.
+    ai_coauthored_mode: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {"name": self.name, "remote": self.remote, "visibility": self.visibility}
@@ -156,13 +172,48 @@ def detect_repository(repo: Path) -> Repository:
     if remote:
         remote = _CREDENTIALS_IN_URL.sub(r"\1", remote)
         remote = re.sub(r"\.git$", "", remote)
-    name, visibility = repo.name, None
+    name, visibility, ai_mode = repo.name, None, None
     manifest = repo / "docs" / "OWNERSHIP_MANIFEST.json"
     if fs_path(manifest).exists():
-        info = json.loads(fs_path(manifest).read_text(encoding="utf-8")).get("repository", {})
+        data = json.loads(fs_path(manifest).read_text(encoding="utf-8"))
+        info = data.get("repository", {})
         name = info.get("name", name)
         visibility = info.get("visibility")
-    return Repository(name=name, remote=remote, visibility=visibility)
+        ai_mode = (data.get("authorship_policy") or {}).get("ai_coauthored_work")
+        if ai_mode is not None and ai_mode not in AI_COAUTHORED_MODES:
+            raise CollectorError(
+                f"docs/OWNERSHIP_MANIFEST.json authorship_policy.ai_coauthored_work={ai_mode!r};"
+                f" expected one of {', '.join(AI_COAUTHORED_MODES)}"
+            )
+    return Repository(name=name, remote=remote, visibility=visibility, ai_coauthored_mode=ai_mode)
+
+
+def ai_coauthored_authorship(repository: Repository, git_author: str, where: str) -> dict[str, Any]:
+    """Authorship for work whose commit has a Co-Authored-By trailer naming the AI agent.
+
+    The trailer proves the agent took part; it does not show whether the git author (whose identity
+    the commit was made under) also wrote any of it. Without the owner's declaration the record says
+    human_with_ai; with ``authorship_policy.ai_coauthored_work = "ai_agent"`` it says the agent wrote
+    it under the owner's direction (DEF-0009).
+    """
+    if repository.ai_coauthored_mode == "ai_agent":
+        return {
+            "mode": "ai_agent",
+            "actors": ["claude-code"],
+            "basis": (
+                f"Co-Authored-By trailer names the AI agent ({where}); docs/OWNERSHIP_MANIFEST.json"
+                " authorship_policy declares such work as written by the agent under the owner's direction;"
+                f" git author {git_author} is the identity the commit was made under"
+            ),
+        }
+    return {
+        "mode": "human_with_ai",
+        "actors": [git_author, "claude-code"],
+        "basis": (
+            f"Co-Authored-By trailer names the AI agent ({where}); git author {git_author} counted as"
+            " co-author because the owner has not declared an authorship_policy"
+        ),
+    }
 
 
 # --- records --------------------------------------------------------------------------------

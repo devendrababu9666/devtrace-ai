@@ -17,6 +17,7 @@ from typing import Any
 
 from collector import SCHEMA_VERSION, __version__
 from collector.common import (
+    CollectorError,
     CollectorResult,
     detect_repository,
     fs_path,
@@ -54,6 +55,17 @@ def run_collection(
     started = utc_now()
     repository = detect_repository(repo)
     store = RecordStore(data_dir).load()
+    if store.load_errors or store.duplicates:
+        # Saving would rewrite the files without the bad lines and hide the damage (DEF-0005).
+        problems = store.load_errors + [
+            f"duplicate record_id {d.record_id} at {', '.join(d.locations)}" for d in store.duplicates
+        ]
+        raise CollectorError(
+            f"the dataset in {data_dir / 'normalized'} has {len(store.load_errors)} unreadable line(s) and"
+            f" {len(store.duplicates)} duplicate record id(s); nothing was collected or written."
+            " Repair or remove them by hand (scripts/validate_dataset.py lists them), then collect again:\n  "
+            + "\n  ".join(problems)
+        )
     results: list[CollectorResult] = []
 
     if "git" in collectors:
