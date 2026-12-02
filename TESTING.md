@@ -3,7 +3,8 @@
 ## Running tests
 
 ```powershell
-.venv\Scripts\python -m pytest
+# with the virtualenv created by scripts/initialize_project.py activated
+python -m pytest
 ```
 
 From M1, `python scripts/run_tests.py` wraps pytest, writes JUnit XML and coverage JSON to
