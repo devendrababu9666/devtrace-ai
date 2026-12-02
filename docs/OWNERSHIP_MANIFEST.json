@@ -32,7 +32,10 @@
   "authorship_disclosure": "Most source code, tests, documentation, commit messages and defect investigations in this repository are produced by an AI coding agent directed by the owner. Every dataset record carries an authorship.mode field. The dataset must not be described as the work of a human engineering team.",
   "authorship_policy": {
     "ai_coauthored_work": "ai_agent",
-    "note": "Read by the collector. Work whose commit carries a Co-Authored-By trailer naming the AI agent is recorded as authorship mode ai_agent (written by the agent under the owner's direction), matching authorship_disclosure. The owner should change this to human_with_ai, or record exceptions, if a human co-writes such work. Added 2026-12-02 for DEF-0009; pending owner confirmation."
+    "note": "Read by the collector. Work whose commit carries a Co-Authored-By trailer naming the AI agent is recorded as authorship mode ai_agent (written by the agent under the owner's direction), matching authorship_disclosure. The owner should change this to human_with_ai, or record exceptions, if a human co-writes such work. Added 2026-12-02 for DEF-0009.",
+    "confirmed_by": "owner",
+    "confirmed_at": "2026-12-02T21:07Z",
+    "confirmation": "The owner confirmed in the Claude Code session that ai_agent is accurate for all work so far (commits up to cbf941f): written by the AI agent under the owner's direction, with no human-written exceptions."
   },
   "excluded_sources": [
     "Employer or client repositories",
