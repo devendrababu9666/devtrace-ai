@@ -1,3 +1,4 @@
+-r requirements-collector.txt
 # Repository tooling and test dependencies (pinned; verified installed 2026-12-02)
 pytest==9.2.0
 pytest-cov==7.1.0

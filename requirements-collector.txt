@@ -1,0 +1,4 @@
+# Engineering dataset collector runtime dependencies (pinned; verified installed 2026-12-02)
+jsonschema==4.26.0
+referencing==0.37.0
+PyYAML==6.0.4

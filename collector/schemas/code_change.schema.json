@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devtrace.local/schemas/1.0.0/code_change.schema.json",
+  "title": "DevTrace code_change record",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    },
+    {
+      "properties": {
+        "record_type": {
+          "const": "code_change"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "commit_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "path": {
+              "type": "string"
+            },
+            "old_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "change_type": {
+              "enum": [
+                "added",
+                "modified",
+                "deleted",
+                "renamed",
+                "copied",
+                "type_changed",
+                "unknown"
+              ]
+            },
+            "additions": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "deletions": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "is_binary": {
+              "type": "boolean"
+            },
+            "language": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "diff": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "diff_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "diff_truncated": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "commit_sha",
+            "path",
+            "old_path",
+            "change_type",
+            "additions",
+            "deletions",
+            "is_binary",
+            "language",
+            "diff",
+            "diff_bytes",
+            "diff_truncated"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

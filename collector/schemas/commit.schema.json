@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devtrace.local/schemas/1.0.0/commit.schema.json",
+  "title": "DevTrace commit record",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    },
+    {
+      "properties": {
+        "record_type": {
+          "const": "commit"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "parents": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              }
+            },
+            "author": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "email_sha256": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "email_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "committer": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "email_sha256": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "email_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "authored_at_original": {
+              "type": "string"
+            },
+            "committed_at_original": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "trailers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "references": {
+              "type": "object",
+              "properties": {
+                "requirement_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "task_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "defect_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "adr_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "issue_numbers": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "required": [
+                "requirement_ids",
+                "task_ids",
+                "defect_ids",
+                "adr_ids",
+                "issue_numbers"
+              ],
+              "additionalProperties": false
+            },
+            "branches": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "is_merge": {
+              "type": "boolean"
+            },
+            "diff_base": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "files_changed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "additions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "deletions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "binary_files": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "sha",
+            "parents",
+            "author",
+            "committer",
+            "authored_at_original",
+            "committed_at_original",
+            "subject",
+            "message",
+            "trailers",
+            "references",
+            "branches",
+            "is_merge",
+            "diff_base",
+            "files_changed",
+            "additions",
+            "deletions",
+            "binary_files"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
