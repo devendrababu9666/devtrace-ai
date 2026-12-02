@@ -8,7 +8,7 @@ Status values: `open`, `resolved`, `n/a`.
 | Category | Owner / license | Included in dataset export? | Status |
 |---|---|---|---|
 | Original source code (this repo) | Owner, proprietary | Yes (code changes, git bundle) | open — owner legal name pending |
-| AI-generated content (code, docs, commit text) | See "AI provider terms" below | Yes, labelled `ai_agent` | **open** |
+| AI-generated content (code, docs, commit text) | See "AI provider terms" below | Yes, labelled `ai_agent` per `authorship_policy` in docs/OWNERSHIP_MANIFEST.json (records before DEF-0009 said `human_with_ai`) | **open** |
 | Third-party dependencies | Their own licenses | No — referenced by name/version only | open — inventory generated from M2 |
 | Synthetic test fixtures | Owner (self-authored) | Yes, labelled `synthetic_fixture` | n/a until created |
 | Sample documents for RAG tests | Must be self-written or public domain / permissive | Only if license allows | n/a until created |

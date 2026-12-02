@@ -36,7 +36,7 @@ not part of any export.
 | `source` | object | `system` (`git`, `engineering-inputs`, `repository-docs`, `junit`, `local-file`), `native_id`, `uri` (repo-relative path or null), `tool` (`devtrace-collector/<version>`) |
 | `repository` | object | `name`, `remote` (credentials stripped), `visibility` (from docs/OWNERSHIP_MANIFEST.json) |
 | `related_records` | array | `{record_id, relation, evidence}`. Forward links come only from explicit evidence; reverse links have evidence `derived:<forward relation>` |
-| `authorship` | object | `mode` (`human`, `ai_agent`, `human_with_ai`, `automated_ci`, `automated_local`, `unknown`), `actors`, `basis` |
+| `authorship` | object | `mode` (`human`, `ai_agent`, `human_with_ai`, `automated_ci`, `automated_local`, `unknown`), `actors`, `basis`. For work with an AI `Co-Authored-By` trailer the mode follows `authorship_policy.ai_coauthored_work` in `docs/OWNERSHIP_MANIFEST.json` (see DATASET_PROVENANCE.md) |
 | `provenance` | object | `capture_method`, `raw_ref` (`raw/...` path or `git:<sha>:<path>`), `content_sha256`, `source_commit`, `worktree_state` (`committed`, `uncommitted`, `dirty`, `unknown`) |
 | `classification` | enum | `real_development`, `synthetic_fixture`, `simulated_scenario`, `third_party`, `template` |
 | `redaction` | object | `status` (`not_scanned`, `clean`, `needs_review`, `redacted`), `scanner`, `findings[]` of `{kind, field, fingerprint}` (matched values are never stored) |
@@ -77,7 +77,7 @@ the merged content is already captured by the merged commits.
 | `investigates`, `resolves` | investigation/resolution → defect | same file | — |
 | `verified_by_run` | resolution → test_run | front matter `verification_run` | — |
 | `regression_test` | resolution → test_execution | front matter `regression_tests`, **only if the test is in that run** | — |
-| `fixed_by_commit` | resolution ← commit | commit trailer `Defect: DEF-nnnn` | (derived) |
+| `fixed_by_commit` | resolution ← commit | commit trailer `Defect: DEF-nnnn`. Means "the commit declares it is part of the work on this defect", not that it alone fixes it: one defect may list several such commits | (derived) |
 | `part_of_run` | test_execution → test_run | JUnit testcase | `has_test_execution` |
 | `ran_on_commit` | test_run → commit | `head_sha` in run metadata | `tested_by_run` |
 
@@ -85,6 +85,19 @@ the merged content is already captured by the merged commits.
 
 Markdown with YAML front matter; `id` must match the file name prefix. Sections are `## Heading`
 blocks; requirement acceptance criteria are list items (`- [ ] ...`). See `engineering-inputs/templates/`.
+
+Defect `evidence[].ref` and `verification_run` must be relative paths that stay inside the
+repository and point to a file tracked by git or under `reports/`. Anything else (`../x`, absolute
+paths, a git-ignored `.env`) is refused before the file is opened and reported as an error for that
+defect (DEF-0006).
+
+## Stale records
+
+Records are never deleted automatically. Validation warns (`stale_record`) when a requirement,
+task, ADR, defect (and its investigation/resolution) or documentation record's source file no longer
+exists, or when a commit/code_change's commit is no longer reachable from any branch,
+remote-tracking branch or tag (DEF-0007). The owner decides whether to remove them. Test results and
+evidence logs are not checked: their copy in `raw/` is authoritative.
 
 ## Commit trailers
 

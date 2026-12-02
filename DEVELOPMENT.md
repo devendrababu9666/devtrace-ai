@@ -52,8 +52,9 @@ app uses deterministic fake providers.
 ## Engineering dataset collector (M1)
 
 Code: `collector/` package; command-line entry points in `scripts/`. Collection only reads the
-repository (git `rev-list`, `show`, `diff-tree`, `for-each-ref`, `log`, `status`, `cat-file`); it
-never commits, checks out or rewrites anything.
+repository (git `rev-list`, `rev-parse`, `show`, `diff-tree`, `diff`, `for-each-ref`, `log`, `status`,
+`ls-files`, `cat-file`, `config --get`); it never commits, checks out or rewrites anything. Every git
+call runs with `GIT_OPTIONAL_LOCKS=0`, so `git status` does not refresh `.git/index` (DEF-0008).
 
 ```powershell
 python scripts/run_tests.py            # run pytest and keep JUnit + commit/worktree metadata in reports/runs/
@@ -75,10 +76,19 @@ evidence logs, documentation), `collect_test_results.py`. All accept `--repo`, `
 | `validation/` | Validation, duplicate and security reports |
 
 Exit codes: 0 = every collector succeeded and validation passed; 1 = collector errors or validation
-errors (all listed in the output and the summary); 2 = could not start (e.g. not a git repository).
+errors (all listed in the output and the summary); 2 = could not start (e.g. not a git repository,
+or the existing dataset is damaged, see below).
 
-Re-running is safe: record ids are deterministic, unchanged records are left byte-identical, and
-diffs of already-collected commits are not regenerated.
+Re-running: record ids are deterministic, unchanged records are left byte-identical, and diffs of
+already-collected commits are not regenerated. Two cases need a person:
+- **Damaged dataset.** If any `normalized/*.jsonl` line is unreadable or a record id appears twice,
+  collection stops before writing anything (exit 2) and lists the lines. Repair them by hand
+  (`validate_dataset.py` reports them too), then collect again (DEF-0005).
+- **Stale records.** Records whose source file was deleted, or whose commit is no longer reachable,
+  are kept and reported as `stale_record` warnings after each run (DEF-0007).
+
+Defect evidence and `verification_run` paths must stay inside the repository and be tracked by git
+or under `reports/`; other paths are refused for that defect only (DEF-0006).
 
 Optional: `DEVTRACE_SENSITIVE_TERMS` (comma-separated) adds names the scanner should flag, e.g. a
 former employer or client name.

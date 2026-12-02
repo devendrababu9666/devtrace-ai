@@ -4,7 +4,7 @@ Enterprise AI document-intelligence platform (System A) plus an engineering
 dataset collector (System B) that records how the platform itself is built.
 
 **Status:** M0 (foundation) done, pending owner review in PR #1. M1 (engineering dataset collector)
-implemented locally on branch `m1/collector`, not yet pushed. No application code (backend,
+in draft PR #2 (branch `m1/collector`, stacked on PR #1), including fixes from the M1 quality audit. No application code (backend,
 frontend, AI/RAG) yet.
 See [docs/PLAN.md](docs/PLAN.md) for the approved architecture and milestones.
 

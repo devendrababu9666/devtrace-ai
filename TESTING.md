@@ -26,12 +26,17 @@ instead of editing it.
 |---|---|---|---|
 | Repository tooling (hooks, init script) | `tests/repo/` | M0 | 35 |
 | Collector (git, inputs, JUnit, store, sensitive scan, validator, pipeline, CLI) | `tests/collector/` | M1 | 87 |
+| Collector regression tests for the M1 audit (DEF-0005 to DEF-0009) | `tests/collector/test_audit_fixes.py` | M1 | 21 |
 
 Collector tests build throwaway git repositories under pytest's `tmp_path` (real commits, a
 rename, a binary file, a deletion, a feature branch merged with `--no-ff`) and write dataset
 output to temporary folders. They never touch this repository's history or the real dataset
-folder. One test asserts that collection leaves the fixture repository's refs, status, HEAD and
-stash unchanged.
+folder. `test_collection_never_modifies_the_repository` checks that the git collector leaves the
+fixture repository's refs, status, HEAD and stash unchanged; `test_collection_does_not_rewrite_git_index`
+checks that a full collection leaves `.git/index` byte-identical (DEF-0008).
+
+Latest full run: `20261202T203546Z`, 143 passed, at commit `3043a20` with a clean working tree.
+(The earlier `20261202T193800Z` run, 122 passed, tested uncommitted code; see DATASET_PROVENANCE.md.)
 
 | Suite | Location | Milestone |
 |---|---|---|

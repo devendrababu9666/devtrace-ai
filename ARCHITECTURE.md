@@ -44,7 +44,7 @@ collect_all → [git, inputs (+ defect evidence logs), docs, tests]          ←
 | Component | Milestone | State |
 |---|---|---|
 | Repo foundation, docs, hooks, infra | M0 | done (PR pending review) |
-| Collector core: git, engineering inputs, docs, JUnit tests, sensitive scan, validation | M1 | implemented locally (branch m1/collector, not pushed) |
+| Collector core: git, engineering inputs, docs, JUnit tests, sensitive scan, validation | M1 | implemented; draft PR #2 (branch m1/collector) |
 | Collector: GitHub issues, PRs, reviews, CI runs | M9 | not started |
 | Collector: traceability report, redaction, packaging, dashboard | M10–M11 | not started |
 | Backend | M2–M6 | not started |
