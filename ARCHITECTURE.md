@@ -42,7 +42,7 @@ collect_all → [git, inputs, tests, docs, issues, prs, reviews, ci, security, b
 
 | Component | Milestone | State |
 |---|---|---|
-| Repo foundation, docs, hooks, infra | M0 | in progress |
+| Repo foundation, docs, hooks, infra | M0 | done (PR pending review) |
 | Collector core | M1 | not started |
 | Backend | M2–M6 | not started |
 | Frontend | M7 | not started |

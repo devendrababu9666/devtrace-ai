@@ -1,0 +1,22 @@
+name: Task
+description: A unit of development work linked to a requirement.
+labels: ["type:task", "origin:manual"]
+body:
+  - type: input
+    id: requirements
+    attributes:
+      label: Requirements
+      placeholder: REQ-0001, REQ-0002
+    validations:
+      required: true
+  - type: input
+    id: milestone
+    attributes:
+      label: Milestone
+      placeholder: M2
+  - type: textarea
+    id: description
+    attributes:
+      label: Description and done criteria
+    validations:
+      required: true

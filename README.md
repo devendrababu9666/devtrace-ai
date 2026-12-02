@@ -25,7 +25,7 @@ so collection runs never create commits that would themselves be collected.
 
 ```powershell
 python scripts/initialize_project.py
-docker compose -f infra/docker-compose.yml up -d
+docker compose --env-file .env -f infra/docker-compose.yml up -d
 python -m pytest
 ```
 

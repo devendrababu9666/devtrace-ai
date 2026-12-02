@@ -29,8 +29,8 @@ This (idempotently):
 ## Services
 
 ```powershell
-docker compose -f infra/docker-compose.yml up -d
-docker compose -f infra/docker-compose.yml ps
+docker compose --env-file .env -f infra/docker-compose.yml up -d
+docker compose --env-file .env -f infra/docker-compose.yml ps
 ```
 
 | Service | Image | Port |
