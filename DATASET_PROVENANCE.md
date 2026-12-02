@@ -29,18 +29,39 @@ Commits written by the agent carry a `Co-Authored-By: Claude …` trailer.
 
 ## Capture methods
 
-| Artifact | Source | Mechanism |
-|---|---|---|
-| Requirements, ADRs, tasks, defects | `engineering-inputs/` | Markdown + YAML front matter, versioned in git |
-| Commits and diffs | git | `git log` / `git show` |
-| Issues, PRs, reviews | GitHub | `gh api` |
-| Test executions | pytest, Vitest, Playwright | JUnit/JSON reports from actual runs, stamped with commit SHA and dirty-tree flag |
-| CI runs | GitHub Actions | `gh api` runs/jobs/logs |
-| Security findings | bandit, pip-audit, npm audit, secret scan | tool JSON output |
+| Artifact | Source | Mechanism | Status |
+|---|---|---|---|
+| Requirements, ADRs, tasks, defects (+ investigation, resolution) | `engineering-inputs/` | YAML front matter + Markdown sections; `created_at` = first git commit adding the file | **implemented (M1)** |
+| Defect evidence logs | files cited in defect `evidence` | verbatim copy | **implemented (M1)** |
+| Documentation, templates | root `*.md`, `docs/`, templates | verbatim snapshot at latest commit | **implemented (M1)** |
+| Commits and per-file diffs | git | `git show -s`, `git diff-tree --numstat/--name-status/-p -M --root`, `for-each-ref` | **implemented (M1)** |
+| Test runs and executions | JUnit XML from pytest | parsed report + `meta.json` written at run time by `scripts/run_tests.py` | **implemented (M1)** |
+| Issues, PRs, reviews | GitHub | `gh api` | planned (M9) |
+| CI runs | GitHub Actions | `gh api` runs/jobs/logs | planned (M9) |
+| Security findings | bandit, pip-audit, npm audit | tool JSON output | planned (M8) |
 
-Collector implementation arrives in milestone M1; this document is updated as each
-collector lands.
+### What the collector records about origin (M1)
+
+- **Time.** `created_at` is the event time: commit time, first commit adding an input file, or the
+  JUnit suite timestamp. When git has no history for a file (uncommitted) or a report has no
+  timezone, the file modification time is used and `capture_method` says so. Original timestamps
+  with their UTC offsets are kept in commit payloads.
+- **Code version.** Input and doc records carry `source_commit` = the latest commit touching the
+  file and `worktree_state`; uncommitted or locally modified files are flagged, not hidden. A test run
+  is linked to a commit only through metadata written when it ran. A report without that metadata
+  (the M0 `reports/DEF-0001/regression.xml`) keeps `commit_sha: null`.
+- **Authorship.** `human_with_ai` only when the relevant commit has a `Co-Authored-By` trailer naming
+  the AI agent; otherwise `unknown`. Test runs are `automated_local` (or `automated_ci`).
+- **Raw originals.** Verbatim git output, JUnit XML and copies of uncommitted files are kept under
+  `raw/` with the record pointing to them (`raw_ref`); committed files point to `git:<sha>:<path>`.
+- **Privacy defaults.** Normalized records store SHA-256 hashes of author/committer emails and test
+  hostnames. The originals exist only in local `raw/` files, which are not exported.
+- **Corrections.** Wrong run metadata is corrected with a separate errata file and a stated reason;
+  the original file is never edited (first used for run 20261202T193248Z, DEF-0003).
 
 ## Timeline
 
 - 2026-12-02 — Plan approved by owner; repository initialized (commit `c9e2a66`).
+- 2026-12-02 — M0 foundation pushed for review (PR #1, branch `m0/foundation`).
+- 2026-12-02/03 — M1 collector implemented on local branch `m1/collector`; first collection of the
+  project's own history. Three real defects found and fixed during M1 (DEF-0002, DEF-0003, DEF-0004).

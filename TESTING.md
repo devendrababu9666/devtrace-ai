@@ -7,16 +7,34 @@
 python -m pytest
 ```
 
-From M1, `python scripts/run_tests.py` wraps pytest, writes JUnit XML and coverage JSON to
-`reports/`, and stamps each run with the commit SHA and whether the working tree was dirty, so the
-test collector can record it.
+To keep the run as dataset evidence, use the wrapper instead (it passes extra arguments to pytest):
+
+```powershell
+python scripts/run_tests.py -q
+```
+
+It writes `reports/runs/<UTC timestamp>/junit.xml` and `meta.json` with the commit SHA, whether the
+working tree had uncommitted changes (untracked files included), a hash of those changes, the
+command, exit code, Python version and platform. Failed runs are kept. `reports/` is git-ignored;
+`scripts/collect_all.py` turns the reports into `test_run` and `test_execution` records. If a
+run's metadata turns out to be wrong, add `meta.errata.json` next to it (`corrections` + `reason`)
+instead of editing it.
 
 ## Test suites
 
+| Suite | Location | Milestone | Tests (2026-12-02) |
+|---|---|---|---|
+| Repository tooling (hooks, init script) | `tests/repo/` | M0 | 35 |
+| Collector (git, inputs, JUnit, store, sensitive scan, validator, pipeline, CLI) | `tests/collector/` | M1 | 87 |
+
+Collector tests build throwaway git repositories under pytest's `tmp_path` (real commits, a
+rename, a binary file, a deletion, a feature branch merged with `--no-ff`) and write dataset
+output to temporary folders. They never touch this repository's history or the real dataset
+folder. One test asserts that collection leaves the fixture repository's refs, status, HEAD and
+stash unchanged.
+
 | Suite | Location | Milestone |
 |---|---|---|
-| Repository tooling (hooks, init script) | `tests/repo/` | M0 |
-| Collector | `collector/tests/` | M1 |
 | Backend unit / integration / API / DB | `backend/tests/` | M2+ |
 | RAG retrieval, agent workflows, evaluation | `backend/tests/` | M3–M6 |
 | Frontend components | `frontend/src/**/*.test.tsx` (Vitest) | M7 |

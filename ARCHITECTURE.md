@@ -33,9 +33,10 @@ repositories hold no business rules. Providers sit behind protocols so tests run
 ## System B — collection pipeline
 
 ```
-collect_all → [git, inputs, tests, docs, issues, prs, reviews, ci, security, benchmarks]
-            → raw/ → normalize → upsert by record_id → link pass → redaction scan
-            → validate → (owner approval) → package batches
+collect_all → [git, inputs (+ defect evidence logs), docs, tests]          ← implemented (M1)
+              [issues, prs, reviews, ci, security, benchmarks]              ← planned (M8/M9)
+            → raw/ → normalize → upsert by record_id → reverse-link pass → sensitive scan
+            → save → metadata + summary → validate → (owner approval) → package batches (M11)
 ```
 
 ## Status
@@ -43,6 +44,8 @@ collect_all → [git, inputs, tests, docs, issues, prs, reviews, ci, security, b
 | Component | Milestone | State |
 |---|---|---|
 | Repo foundation, docs, hooks, infra | M0 | done (PR pending review) |
-| Collector core | M1 | not started |
+| Collector core: git, engineering inputs, docs, JUnit tests, sensitive scan, validation | M1 | implemented locally (branch m1/collector, not pushed) |
+| Collector: GitHub issues, PRs, reviews, CI runs | M9 | not started |
+| Collector: traceability report, redaction, packaging, dashboard | M10–M11 | not started |
 | Backend | M2–M6 | not started |
 | Frontend | M7 | not started |

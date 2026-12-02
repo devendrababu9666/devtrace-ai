@@ -3,7 +3,9 @@
 Enterprise AI document-intelligence platform (System A) plus an engineering
 dataset collector (System B) that records how the platform itself is built.
 
-**Status:** Milestone M0 (foundation). No application code yet.
+**Status:** M0 (foundation) done, pending owner review in PR #1. M1 (engineering dataset collector)
+implemented locally on branch `m1/collector`, not yet pushed. No application code (backend,
+frontend, AI/RAG) yet.
 See [docs/PLAN.md](docs/PLAN.md) for the approved architecture and milestones.
 
 ## Repository layout
@@ -14,20 +16,24 @@ See [docs/PLAN.md](docs/PLAN.md) for the approved architecture and milestones.
 | `frontend/` | React + TypeScript + Vite UI (from M7) |
 | `collector/` | Engineering dataset collector package (from M1) |
 | `scripts/` | Command-line entry points (`initialize_project.py`, collectors, validation) |
-| `engineering-inputs/` | Requirements, ADRs and tasks — the hand-written inputs the dataset traces from |
+| `engineering-inputs/` | Requirements, ADRs, tasks and defects — the hand-written inputs the dataset traces from |
 | `docs/` | Plan, ownership manifest, ADR index |
 | `infra/` | Docker Compose for PostgreSQL, Qdrant, Redis |
 
 Dataset **output** is written outside this repository (default `../engineering-data/`),
 so collection runs never create commits that would themselves be collected.
 
-## Quick start (M0)
+## Quick start
 
 ```powershell
 python scripts/initialize_project.py
 docker compose --env-file .env -f infra/docker-compose.yml up -d
-python -m pytest
+python scripts/run_tests.py -q        # pytest, keeping the report as dataset evidence
+python scripts/collect_all.py         # collect git, inputs, docs and test records; validate
 ```
+
+Collector usage and outputs: [DEVELOPMENT.md](DEVELOPMENT.md#engineering-dataset-collector-m1).
+Record format: [DATASET_SCHEMA.md](DATASET_SCHEMA.md).
 
 ## Documentation
 
