@@ -1,0 +1,4 @@
+#!/bin/sh
+# Block commits that add likely secrets. Installed by scripts/initialize_project.py.
+PY=$(command -v python || command -v python3 || command -v py)
+exec "$PY" "$(git rev-parse --show-toplevel)/scripts/hooks/scan_staged_secrets.py"

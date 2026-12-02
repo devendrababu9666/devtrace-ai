@@ -1,0 +1,5 @@
+# Repository tooling and test dependencies (pinned; verified installed 2026-12-02)
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.18.0
+ruff==0.17.6

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Warn when a commit message has no traceability trailer. Never blocks.
+PY=$(command -v python || command -v python3 || command -v py)
+exec "$PY" "$(git rev-parse --show-toplevel)/scripts/hooks/check_commit_msg.py" "$1"
