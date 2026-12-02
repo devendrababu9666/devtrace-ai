@@ -60,8 +60,9 @@ How trailer-marked work is labelled is the owner's declaration in `docs/OWNERSHI
   after that M0 run, before `run_tests.py` existed; its record does not yet say so.
 - **Which run proves what.** Run `20261202T193800Z` (122 passed) tested `a5ec024` plus uncommitted
   M1 code that differs from the M1 commits; it does not verify those commits. The committed M1 code
-  was verified by CI run 46958124885 (122 passed) and, after the audit fixes, by local run
-  `20261202T203546Z` at commit `3043a20` with a clean tree (143 passed).
+  was verified by CI run 46958124885 (122 passed) and, after the audit fixes, by local runs
+  `20261202T203546Z` at `3043a20` (143 passed) and `20261202T204251Z` at `89c9945` (144 passed), both
+  with a clean tree.
 - **Authorship.** When the relevant commit has a `Co-Authored-By` trailer naming the AI agent, the
   mode follows the owner's `authorship_policy`: `ai_agent` (actor `claude-code`; the git identity is
   named in `basis`), or `human_with_ai` if the owner declares that or declares nothing. Without such
