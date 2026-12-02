@@ -195,3 +195,17 @@ def test_invalid_authorship_policy_is_rejected(project: Fixture) -> None:
     _manifest(project.repo, {"ai_coauthored_work": "human"})
     with pytest.raises(CollectorError, match="authorship_policy"):
         detect_repository(project.repo)
+
+
+def test_policy_change_reaches_code_changes_of_already_collected_commits(project: Fixture, scanner) -> None:
+    _manifest(project.repo, None)
+    run_collection(project.repo, project.data_dir, scanner=scanner)
+    _manifest(project.repo, {"ai_coauthored_work": "ai_agent"})
+    run_collection(project.repo, project.data_dir, scanner=scanner)
+    commits = {r["payload"]["sha"]: r["authorship"] for r in _jsonl(project.data_dir, "commit")}
+    changes = _jsonl(project.data_dir, "code_change")
+    assert changes
+    for change in changes:
+        assert change["authorship"] == commits[change["payload"]["commit_sha"]], change["record_id"]
+    root_changes = [c for c in changes if c["payload"]["commit_sha"] == project.shas["root"]]
+    assert root_changes and all(c["authorship"]["mode"] == "ai_agent" for c in root_changes)

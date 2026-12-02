@@ -94,6 +94,7 @@ def run_collection(
                 record["collected_at"] = previous.get("collected_at")
             store.put(record)
 
+    sync_code_change_authorship(store.records)
     derived = apply_links(store.records)
     scanner = scanner or SensitiveScanner()
     for record in store.records.values():
@@ -141,6 +142,24 @@ def run_collection(
     )
     failed = bool(errors) or (validation is not None and validation["status"] != "PASS")
     return RunOutcome(run_log=run_log, validation=validation, exit_code=1 if failed else 0, results=results)
+
+
+def sync_code_change_authorship(records: dict[str, dict[str, Any]]) -> int:
+    """Give every code_change the authorship of its commit record; return how many changed.
+
+    The git collector builds code_change records only for new commits, so without this a change to
+    how authorship is determined (DEF-0009) would reach commit records but leave the code_change
+    records of earlier commits with the old label.
+    """
+    changed = 0
+    for record in records.values():
+        if record.get("record_type") != "code_change":
+            continue
+        commit = records.get(f"dt:commit:{record['payload'].get('commit_sha')}")
+        if commit is not None and record.get("authorship") != commit["authorship"]:
+            record["authorship"] = json.loads(json.dumps(commit["authorship"]))
+            changed += 1
+    return changed
 
 
 def _write_json(path: Path, data: Any) -> None:
