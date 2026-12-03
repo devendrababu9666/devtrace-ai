@@ -1,0 +1,41 @@
+{
+  "manifest_version": "1.0.0",
+  "updated_at": "2026-12-02",
+  "project": "DevTrace AI",
+  "owner": {
+    "type": "individual",
+    "identifier": "devendrababu9666",
+    "legal_name": null,
+    "legal_name_note": "To be filled in by the owner before any commercial export. Left null rather than guessed."
+  },
+  "code_license": "Proprietary, all rights reserved (see LICENSE)",
+  "repository": {
+    "host": "github.com",
+    "name": "devendrababu9666/devtrace-ai",
+    "visibility": "private",
+    "system_of_record": true
+  },
+  "contributors": [
+    {
+      "id": "owner",
+      "kind": "human",
+      "role": "Project owner: sets requirements, approves plans, reviews and merges pull requests",
+      "git_identity": "devendrababu9666"
+    },
+    {
+      "id": "claude-code",
+      "kind": "ai_agent",
+      "role": "AI coding agent (Anthropic Claude via Claude Code) that writes code, tests, documentation and commit messages under the owner's direction",
+      "git_identity": "Co-Authored-By trailer: Claude Opus 5.5 <noreply@anthropic.com>"
+    }
+  ],
+  "authorship_disclosure": "Most source code, tests, documentation, commit messages and defect investigations in this repository are produced by an AI coding agent directed by the owner. Every dataset record carries an authorship.mode field. The dataset must not be described as the work of a human engineering team.",
+  "excluded_sources": [
+    "Employer or client repositories",
+    "Any GitHub organization or private repository the owner is not authorized to license"
+  ],
+  "open_items": [
+    "Owner legal name",
+    "Legal review of AI provider terms for commercial licensing of AI-generated content as training data (see DATA_LICENSE_REVIEW.md)"
+  ]
+}

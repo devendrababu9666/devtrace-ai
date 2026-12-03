@@ -1,0 +1,33 @@
+name: Defect
+description: A real, observed failure. Simulated or hypothetical problems do not belong here.
+labels: ["type:defect", "origin:manual"]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed problem
+      description: What actually happened. Paste the verbatim error.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Link the captured failure (CI run, test report, log file). Required.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Affected component
+      placeholder: backend/rag, collector/git, ...
+  - type: input
+    id: version
+    attributes:
+      label: Commit SHA where observed
