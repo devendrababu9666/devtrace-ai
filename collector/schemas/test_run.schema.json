@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devtrace.local/schemas/1.0.0/test_run.schema.json",
+  "title": "DevTrace test_run record",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    },
+    {
+      "properties": {
+        "record_type": {
+          "const": "test_run"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "report_path": {
+              "type": "string"
+            },
+            "report_format": {
+              "const": "junit-xml"
+            },
+            "started_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "duration_s": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "hostname_sha256": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "suite_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "counts": {
+              "type": "object",
+              "properties": {
+                "tests": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "failed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "errors": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "skipped": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "tests",
+                "passed",
+                "failed",
+                "errors",
+                "skipped"
+              ],
+              "additionalProperties": false
+            },
+            "commit_sha": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "worktree_dirty": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "meta_source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "command": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "exit_code": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "python_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "platform": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "report_path",
+            "report_format",
+            "started_at",
+            "duration_s",
+            "hostname_sha256",
+            "suite_name",
+            "counts",
+            "commit_sha",
+            "worktree_dirty",
+            "meta_source",
+            "command",
+            "exit_code",
+            "python_version",
+            "platform"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

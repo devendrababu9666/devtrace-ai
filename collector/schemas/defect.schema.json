@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devtrace.local/schemas/1.0.0/defect.schema.json",
+  "title": "DevTrace defect record",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    },
+    {
+      "properties": {
+        "record_type": {
+          "const": "defect"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^DEF-[0-9]{4}$"
+            },
+            "title": {
+              "type": "string"
+            },
+            "status": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "component": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "github_issue": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "discovered_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "introduced_in": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "observed_problem": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reproduction_steps": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "ref": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "ref"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "status",
+            "component",
+            "github_issue",
+            "discovered_at",
+            "introduced_in",
+            "observed_problem",
+            "reproduction_steps",
+            "evidence",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

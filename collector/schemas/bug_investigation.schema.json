@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devtrace.local/schemas/1.0.0/bug_investigation.schema.json",
+  "title": "DevTrace bug_investigation record",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    },
+    {
+      "properties": {
+        "record_type": {
+          "const": "bug_investigation"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "defect_id": {
+              "type": "string"
+            },
+            "investigation": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "root_cause": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "defect_id",
+            "investigation",
+            "root_cause",
+            "evidence_refs",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

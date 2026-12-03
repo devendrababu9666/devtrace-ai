@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devtrace.local/schemas/1.0.0/envelope.schema.json",
+  "title": "DevTrace dataset record envelope",
+  "description": "Fields shared by every record. Type-specific data lives in payload.",
+  "type": "object",
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "pattern": "^dt:[a-z_]+:.+$"
+    },
+    "record_type": {
+      "enum": [
+        "requirement",
+        "task",
+        "adr",
+        "defect",
+        "bug_investigation",
+        "bug_resolution",
+        "commit",
+        "code_change",
+        "test_run",
+        "test_execution",
+        "documentation",
+        "debug_log"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "When the underlying event happened, ISO-8601 UTC"
+    },
+    "collected_at": {
+      "type": "string",
+      "description": "When the collector first captured this content, ISO-8601 UTC"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "enum": [
+            "git",
+            "engineering-inputs",
+            "repository-docs",
+            "junit",
+            "local-file"
+          ]
+        },
+        "native_id": {
+          "type": "string"
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "native_id",
+        "uri",
+        "tool"
+      ],
+      "additionalProperties": false
+    },
+    "repository": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "remote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "visibility": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "remote",
+        "visibility"
+      ],
+      "additionalProperties": false
+    },
+    "related_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "pattern": "^dt:[a-z_]+:.+$"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "relation",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "authorship": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "human",
+            "ai_agent",
+            "human_with_ai",
+            "automated_ci",
+            "automated_local",
+            "unknown"
+          ]
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "basis": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "actors",
+        "basis"
+      ],
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "capture_method": {
+          "type": "string"
+        },
+        "raw_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "worktree_state": {
+          "enum": [
+            "committed",
+            "uncommitted",
+            "dirty",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "capture_method",
+        "raw_ref",
+        "content_sha256",
+        "source_commit",
+        "worktree_state"
+      ],
+      "additionalProperties": false
+    },
+    "classification": {
+      "enum": [
+        "real_development",
+        "synthetic_fixture",
+        "simulated_scenario",
+        "third_party",
+        "template"
+      ]
+    },
+    "redaction": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_scanned",
+            "clean",
+            "needs_review",
+            "redacted"
+          ]
+        },
+        "scanner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              },
+              "fingerprint": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "field",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "status",
+        "scanner",
+        "findings"
+      ],
+      "additionalProperties": false
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "record_id",
+    "record_type",
+    "schema_version",
+    "created_at",
+    "collected_at",
+    "source",
+    "repository",
+    "related_records",
+    "authorship",
+    "provenance",
+    "classification",
+    "redaction",
+    "payload"
+  ],
+  "additionalProperties": false
+}

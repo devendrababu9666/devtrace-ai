@@ -36,7 +36,7 @@ jobs:
       - name: Test
         run: |
           mkdir -p reports
-          python -m pytest --junitxml=reports/junit.xml --cov=scripts --cov-report=json:reports/coverage.json
+          python -m pytest --junitxml=reports/junit.xml --cov=scripts --cov=collector --cov-report=json:reports/coverage.json
 
       - name: Upload test reports
         if: always()   # failed runs are evidence too
